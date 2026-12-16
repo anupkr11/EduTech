@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
+import SkillLab from '../components/SkillLab';
 import Navbar from "../components/Navbar";
 import API from "../api/api";
 import { useNavigate } from "react-router-dom";
@@ -145,6 +146,7 @@ export default function LearnCourse() {
 
             <div className="p-4">
               <h3 className="text-xl font-bold">{currentVideo.title}</h3>
+              {isEnrolled && /react/i.test(course.title + " " + currentVideo.title) && <SkillLab />}
 
               {!isEnrolled ? (
                 <button

@@ -1,6 +1,7 @@
 import { useAuth } from "../context/authContext";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
+import SkillLab from '../components/SkillLab';
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import API from "../api/api";
@@ -130,7 +131,7 @@ export default function Dashboard() {
           <span className="text-blue-600">{user.name}</span> 👋
         </h1>
 
-        {/* 🔥 STATS */}
+        <SkillLab />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
