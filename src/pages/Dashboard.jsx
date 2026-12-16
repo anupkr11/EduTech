@@ -5,7 +5,6 @@ import SkillLab from '../components/SkillLab';
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import API from "../api/api";
-import jsPDF from "jspdf";
 
 import { BookOpen, Clock, Award, CheckCircle } from "lucide-react";
 
@@ -89,7 +88,8 @@ export default function Dashboard() {
   ];
 
   // 🔥 CERTIFICATE
-  const generateCertificate = (courseTitle) => {
+  const generateCertificate = async (courseTitle) => {
+    const { default: jsPDF } = await import("jspdf");
     const doc = new jsPDF();
 
     doc.setFont("helvetica", "bold");

@@ -2,50 +2,49 @@ import { Star, Users, Clock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import API from "../api/api";
+import { currentCards, loadCards } from "../api/catalog";
+import { useAuth } from "../context/authContext";
 
 export default function CoursesSection({ selectedCategory = "All" }) {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
-  const [courses, setCourses] = useState([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [enrolledCourseIds, setEnrolledCourseIds] = useState([]);
+  const { user } = useAuth();
+  const [courses, setCourses] = useState(currentCards);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [pagination, setPagination] = useState({ selectedCategory, page: 1 });
+  const [enrollment, setEnrollment] = useState(null);
+  const enrolledCourseIds = enrollment && enrollment.user === user ? enrollment.ids : [];
+  const currentPage = pagination.selectedCategory === selectedCategory ? pagination.page : 1;
+  const setCurrentPage = (page) => setPagination({ selectedCategory, page });
 
   const coursesPerPage = 6;
 
-  // Reset page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search, category, selectedCategory]);
-
   // Fetch courses
   useEffect(() => {
-    const fetchCourses = async () => {
-      const res = await API.get("/courses");
-      setCourses(res.data);
-    };
-
-    fetchCourses();
-  }, []);
+    let active = true;
+    loadCards().then((cards) => {
+      if (active) setCourses(cards);
+    }).catch(() => {
+      if (active) setFailed(true);
+    });
+    return () => { active = false; };
+  }, [retry]);
 
   useEffect(() => {
-    const fetchEnrollments = async () => {
-      try {
-        const res = await API.get("/progress/my");
-
-        const ids = res.data.map((p) => p.courseId?._id);
-
-        setEnrolledCourseIds(ids);
-      } catch (err) {
-        console.error(err);
-      }
-    };
-
-    fetchEnrollments();
-  }, []);
+    if (!user) return;
+    const controller = new AbortController();
+    API.get("/progress/my", { signal: controller.signal })
+      .then(({ data }) => setEnrollment({ user, ids: data.map((p) => p.courseId?._id) }))
+      .catch((error) => {
+        if (!controller.signal.aborted) console.error(error);
+      });
+    return () => controller.abort();
+  }, [user]);
 
   // Filter logic
-  const filteredCourses = courses.filter((course) => {
+  const filteredCourses = (courses ?? []).filter((course) => {
     return (
       course.title.toLowerCase().includes(search.toLowerCase()) &&
       (category === "All" || course.category === category) &&
@@ -54,7 +53,9 @@ export default function CoursesSection({ selectedCategory = "All" }) {
   });
 
   // Pagination logic
-  const indexOfLastCourse = currentPage * coursesPerPage;
+  const totalPages = Math.ceil(filteredCourses.length / coursesPerPage);
+  const page = Math.min(currentPage, totalPages || 1);
+  const indexOfLastCourse = page * coursesPerPage;
   const indexOfFirstCourse = indexOfLastCourse - coursesPerPage;
 
   const currentCourses = filteredCourses.slice(
@@ -62,7 +63,6 @@ export default function CoursesSection({ selectedCategory = "All" }) {
     indexOfLastCourse,
   );
 
-  const totalPages = Math.ceil(filteredCourses.length / coursesPerPage);
 
   return (
     <section className="py-20 px-4 sm:px-6 bg-gray-50 min-h-screen">
@@ -86,14 +86,20 @@ export default function CoursesSection({ selectedCategory = "All" }) {
             placeholder="Search courses or instructors..."
             className="flex-1 border border-gray-300 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
           />
 
           {/* Category */}
           <select
             className="border border-gray-300 px-4 py-3 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              setCurrentPage(1);
+            }}
           >
             <option value="All">All Categories</option>
             <option value="Web Development">Web Development</option>
@@ -109,13 +115,21 @@ export default function CoursesSection({ selectedCategory = "All" }) {
         </div>
 
         {/* Course Count */}
-        <p className="text-gray-600 mb-6">
-          Showing {filteredCourses.length} courses
+        <p role="status" className="text-gray-600 mb-6">
+          {failed ? (
+            <>
+              {courses ? "Showing saved courses. Refresh failed." : "Could not load courses."}
+              <button className="ml-2 text-blue-700 underline" onClick={() => {
+                setFailed(false);
+                setRetry((value) => value + 1);
+              }}>Retry</button>
+            </>
+          ) : courses ? `Showing ${filteredCourses.length} courses` : "Loading courses…"}
         </p>
 
         {/* Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredCourses.length > 0 ? (
+          {!courses ? null : filteredCourses.length > 0 ? (
             currentCourses.map((course) => (
               <div
                 key={course._id}
@@ -204,7 +218,7 @@ export default function CoursesSection({ selectedCategory = "All" }) {
                   </div>
 
                   {/* Button */}
-                  {enrolledCourseIds.includes(course._id) ? (
+                  {user && enrolledCourseIds.includes(course._id) ? (
                     <button
                       onClick={() => navigate(`/learn/${course._id}`)}
                       className="w-full bg-green-600 text-white py-2.5 rounded-lg font-medium hover:bg-green-700 transition"
@@ -234,8 +248,8 @@ export default function CoursesSection({ selectedCategory = "All" }) {
           <div className="flex justify-center items-center gap-2 mt-10 flex-wrap">
             {/* Prev */}
             <button
-              onClick={() => setCurrentPage((prev) => prev - 1)}
-              disabled={currentPage === 1}
+              onClick={() => setCurrentPage(page - 1)}
+              disabled={page === 1}
               className="px-4 py-2 bg-gray-200 rounded-lg disabled:opacity-50 cursor-pointer"
             >
               Prev
@@ -247,7 +261,7 @@ export default function CoursesSection({ selectedCategory = "All" }) {
                 key={index}
                 onClick={() => setCurrentPage(index + 1)}
                 className={`px-4 py-2 rounded-lg cursor-pointer ${
-                  currentPage === index + 1
+                  page === index + 1
                     ? "bg-blue-600 text-white"
                     : "bg-gray-200"
                 }`}
@@ -258,8 +272,8 @@ export default function CoursesSection({ selectedCategory = "All" }) {
 
             {/* Next */}
             <button
-              onClick={() => setCurrentPage((prev) => prev + 1)}
-              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage(page + 1)}
+              disabled={page === totalPages}
               className="px-4 py-2 bg-gray-200 rounded-lg disabled:opacity-50 cursor-pointer"
             >
               Next
