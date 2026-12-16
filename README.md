@@ -14,3 +14,8 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## React Skill Lab local demo
+
+Place the backend checkout in ../backend (or set BACKEND_DIR). Set JWT_SECRET to a local secret, optionally set GROQ_API_KEY for personalized follow-ups, and run docker compose up --build from this frontend folder. Open http://localhost:5173, register, then open Dashboard → React Skill Lab. Without Groq the instructor follow-up is used. Checkout is optional. Attempts persist in the Mongo volume.
+

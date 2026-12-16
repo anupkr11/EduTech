@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "https://edutech-backend-qmxf.onrender.com/api",
+  baseURL: import.meta.env.VITE_API_BASE_URL || "https://edutech-backend-qmxf.onrender.com/api",
 });
 
 // attach token automatically

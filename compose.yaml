@@ -1,0 +1,29 @@
+services:
+  mongo:
+    image: mongo:7
+    volumes:
+      - practice-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  api:
+    build: ${BACKEND_DIR:-../backend}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/edulearn
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET for your local demo}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+    ports: ["127.0.0.1:5000:5000"]
+  web:
+    build: .
+    environment:
+      VITE_API_BASE_URL: http://localhost:5000/api
+    ports: ["127.0.0.1:5173:5173"]
+volumes:
+  practice-data:
