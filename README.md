@@ -22,6 +22,7 @@ Place the backend checkout in ../backend (or set BACKEND_DIR). Set JWT_SECRET to
 
 To use MongoDB already running on Windows with Docker Desktop, set JWT_SECRET and run this from the frontend directory:
 
-    docker compose -p edulearn -f compose.yaml -f compose.host.yaml up -d --build
+    docker compose --env-file ../backend/.env -p edulearn -f compose.yaml -f compose.host.yaml up -d --build
 
 This connects the API to the edulearn database at host.docker.internal:27017. The bundled MongoDB volume is separate. Use the same file flags with down to stop the app.
+Stripe demo checkout uses STRIPE_SECRET_KEY (test mode only) from the backend environment. For temporary previews set CHECKOUT_ORIGINS to the exact HTTPS origin before starting Compose. Separate multiple origins with commas.

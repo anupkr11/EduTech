@@ -1,86 +1,72 @@
-import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import API from "../api/api";
-import { loadStripe } from "@stripe/stripe-js";
-import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/authContext";
-
-const stripePromise = loadStripe("pk_test_51TI0sm9yNPKExd6gg261yx1VjYtAJTm7mCWmA1zRcIKLBCk6XXk5x7TRscBW3oS0MgW76UtPJgHErnvBwnRfnJ8k007QgwHaun"); // 🔥 replace with your key
 
 export default function PaymentPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
+  const [course, setCourse] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  const handlePayment = async () => {
-    try {
-      const stripe = await stripePromise;
-
-      // call backend to create session
-      const res = await API.post("/payment/create-checkout-session", {
-        courseId: id,
-        title: "Course Payment",
+  useEffect(() => {
+    if (isLoading || !isAuthenticated) return;
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    Promise.all([API.get("/courses/" + id, options), API.get("/progress/my", options)])
+      .then(([details, progress]) => {
+        if (progress.data.some(p => p.courseId?._id === id)) {
+          navigate("/dashboard", { replace: true });
+        } else {
+          setCourse(details.data);
+        }
+      })
+      .catch(err => {
+        if (!controller.signal.aborted) {
+          setError(err.response?.status === 401 ? "Please sign in again." : "Could not load checkout. Refresh to retry.");
+        }
       });
+    return () => controller.abort();
+  }, [id, isAuthenticated, isLoading, navigate]);
 
-      // redirect to Stripe Checkout
-      window.location.href = res.data.url;
-
-      if (result.error) {
-        console.error(result.error.message);
-      }
+  async function handlePayment() {
+    setBusy(true);
+    setError("");
+    try {
+      const { data } = await API.post("/payment/create-checkout-session", {
+        courseId: id, origin: window.location.origin,
+      });
+      window.location.assign(data.url);
     } catch (err) {
-      console.error("Payment error:", err);
-      alert("Payment failed. Try again.");
+      if (err.response?.status === 409) return navigate("/dashboard", { replace: true });
+      setError(err.response?.data?.error || "Could not start checkout. Please retry.");
+      setBusy(false);
     }
-  };
-
-  useEffect(() => {
-    const checkEnrollment = async () => {
-      const res = await API.get("/progress/my");
-      const alreadyEnrolled = res.data.some(
-        (p) => p.courseId._id === id
-      );
-      if (alreadyEnrolled) {
-        alert("You are already enrolled in this course!");
-        navigate("/dashboard");
-      }
-    };
-
-    checkEnrollment();
-  }, [id]);
-
-  useEffect(() => {
-  if (!isAuthenticated) {
-    alert("Please login first");
-    navigate("/");
   }
-}, [isAuthenticated]);
-
 
   return (
     <div className="min-h-screen bg-gray-100">
       <Navbar />
-
-      <div className="pt-20 flex justify-center">
-        <div className="bg-white p-8 rounded-xl shadow w-[400px] text-center">
-          
-          <h2 className="text-2xl font-bold mb-4">
-            Complete Payment
-          </h2>
-
-          <p className="mb-6 text-gray-600">
-            Pay ₹499 to unlock this course
-          </p>
-
-          <button
-            onClick={handlePayment}
-            className="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition"
-          >
-            Pay Now
-          </button>
+      <main className="flex justify-center px-4 pt-28">
+        <div className="w-full max-w-md rounded-xl bg-white p-8 text-center shadow">
+          <h1 className="mb-4 text-2xl font-bold">Test checkout</h1>
+          {error && <p role="alert" className="mb-4 text-red-700">{error}</p>}
+          {!isLoading && !isAuthenticated ? <p>Sign in to continue.</p> :
+            course?._id === id ? (
+              <>
+                <p className="font-medium">{course.title}</p>
+                <p className="my-4 text-gray-600">Use a Stripe test card. No real payment will be taken.</p>
+                <button disabled={busy} onClick={handlePayment}
+                  className="w-full rounded-lg bg-green-700 py-3 font-semibold text-white disabled:opacity-60">
+                  {busy ? "Opening Stripe…" : "Pay ₹" + course.price + " in test mode"}
+                </button>
+              </>
+            ) : !error && <p>Loading checkout…</p>}
         </div>
-      </div>
+      </main>
     </div>
   );
 }
