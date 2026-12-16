@@ -1,0 +1,7 @@
+services:
+  mongo:
+    profiles: [bundled]
+  api:
+    depends_on: !reset {}
+    environment:
+      MONGO_URI: mongodb://host.docker.internal:27017/edulearn

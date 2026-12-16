@@ -19,3 +19,9 @@ If you are developing a production application, we recommend using TypeScript wi
 
 Place the backend checkout in ../backend (or set BACKEND_DIR). Set JWT_SECRET to a local secret, optionally set GROQ_API_KEY for personalized follow-ups, and run docker compose up --build from this frontend folder. Open http://localhost:5173, register, then open Dashboard → React Skill Lab. Without Groq the instructor follow-up is used. Checkout is optional. Attempts persist in the Mongo volume.
 
+
+To use MongoDB already running on Windows with Docker Desktop, set JWT_SECRET and run this from the frontend directory:
+
+    docker compose -p edulearn -f compose.yaml -f compose.host.yaml up -d --build
+
+This connects the API to the edulearn database at host.docker.internal:27017. The bundled MongoDB volume is separate. Use the same file flags with down to stop the app.
