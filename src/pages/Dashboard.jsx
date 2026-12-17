@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import ChatWidget from "../components/ChatWidget";
 import { useAuth } from "../context/authContext";
 import { useNavigate } from "react-router-dom";
@@ -9,7 +10,9 @@ import API from "../api/api";
 
 import { BookOpen, Clock, Award, CheckCircle } from "lucide-react";
 
+const Classroom = lazy(() => import("../components/Classroom"));
 export default function Dashboard() {
+  const [roomOpen, setRoomOpen] = useState(false);
   const { user, isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
 
@@ -142,6 +145,11 @@ export default function Dashboard() {
             {courses.map(course=><option key={course._id} value={course._id}>{course.title}</option>)}
           </select>
         </label>}
+        {focus && <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-indigo-950 p-5 text-white">
+          <div><h2 className="text-xl font-semibold">Study together</h2><p className="mt-1 text-sm text-indigo-100">Live video, shared code and a whiteboard for {focus.title}</p></div>
+          <button className="rounded-xl bg-teal-300 px-4 py-3 font-semibold text-slate-950 transition hover:bg-teal-200" onClick={()=>setRoomOpen(true)}>Open classroom</button>
+          {roomOpen && <Suspense fallback={<p role="status">Loading classroom…</p>}><Classroom key={focus._id} course={focus} onClose={()=>setRoomOpen(false)} /></Suspense>}
+        </div>}
         {focus && <SkillLab studio key={focus._id} courseId={focus._id}/>}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
           {stats.map((stat, index) => {
