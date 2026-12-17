@@ -1,212 +1,125 @@
-# 🎓 EduLearn – Full Stack E-Learning Platform
+<h1 align="center">EduLearn</h1>
 
-## 🚀 Project Overview
+<p align="center"><strong>Watch a lesson. Solve a challenge. Explain your answer in a mock interview.</strong></p>
 
-EduLearn is a full-stack e-learning web application where users can browse courses, enroll via payment, track progress, and complete lessons with certification. It also includes an AI-powered assistant to help learners with queries.
+<p align="center">
+  <a href="https://edu-tech-alpha-two.vercel.app/"><strong>Live demo</strong></a> &nbsp;·&nbsp;
+  <a href="https://edu-tech-alpha-two.vercel.app/courses">Course catalog</a> &nbsp;·&nbsp;
+  <a href="https://github.com/anupkr11/EduTech_Backend">Backend</a> &nbsp;·&nbsp;
+  <a href="#run-locally">Run locally</a>
+</p>
 
-This project demonstrates real-world features like authentication, payment integration, protected routes, and dynamic UI updates.
+<p align="center">
+  <a href="https://github.com/anupkr11/EduTech/actions/workflows/check.yml"><img src="https://github.com/anupkr11/EduTech/actions/workflows/check.yml/badge.svg?branch=main" alt="Frontend checks and deployment"></a>
+  <img src="https://img.shields.io/badge/React-19-111838?logo=react" alt="React 19">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-111838?logo=tailwindcss" alt="Tailwind CSS 4">
+  <img src="https://img.shields.io/badge/Live_rooms-WebRTC-111838?logo=webrtc" alt="WebRTC study rooms">
+</p>
 
----
+[![EduLearn homepage with the SQL lesson preview open](docs/edulearn.png)](https://edu-tech-alpha-two.vercel.app/)
 
-## ✨ Features
+EduLearn is a full-stack learning platform built around a simple question. **Can you apply what you just watched?** Each lesson connects to a practical exercise, a two-question interview and a revision plan that changes as you improve.
 
-### 🔐 Authentication
+## Try it in the browser
 
-* User Signup & Login
-* JWT-based authentication
-* Protected routes (Dashboard, Learning)
+**No account needed.** Open the [live demo](https://edu-tech-alpha-two.vercel.app/), select **SQL** and play *Joins & Queries*. Before the answer appears, predict what a left join returns when a student has no submissions.
 
-### 📚 Courses
+**With an enrolled account**, open **Dashboard → Practice Studio**. In SQL Basics, try a filter that accepts users older than 18. The test for an 18-year-old shows why `>` and `>=` matter. Correct the expression and the missed case drops out of your revision plan.
 
-* Browse all courses
-* Course details page
-* Preview lessons before purchase
+| Practice Studio | Interview readiness |
+| --- | --- |
+| ![SQL mock interview with a score and feedback](docs/practice.png) | ![Readiness score, topic coverage and daily practice targets](docs/readiness.png) |
+| The interviewer follows up on your first answer, then scores both responses. | The dashboard shows how much material you attempted and which topic to tackle next. |
 
-### 💳 Payment Integration
+## What you can do
 
-* Stripe payment gateway (Test mode)
-* Secure checkout flow
-* Payment success handling
+| Area | Experience |
+| --- | --- |
+| **Lessons** | Browse 14 courses, watch 31 narrated demos, resume unfinished lessons and download a completion certificate. |
+| **Tutor** | Ask questions in English, Hindi or Hinglish with the current course and lesson as context. |
+| **Coding** | Test JavaScript expressions against lesson-specific cases. The local playground also runs Python, JavaScript, C++17 and Java 17 programs. |
+| **Live classrooms** | Join a course room or invite up to three classmates with a private code. Share video, audio, a screen, a whiteboard and a collaborative JavaScript editor. |
+| **Learning activity** | Earn XP, track a daily streak, compare anonymized rankings and receive live notifications. |
 
-### 📈 Progress Tracking
+### How readiness works
 
-* Track completed lessons
-* Dynamic progress bar
-* Continue learning feature
+The score unlocks after one graded coding challenge and one interview. It uses the latest results from enrolled courses. Interviews contribute **40%**, coding **35%**, quick checks **15%** and consistency **10%**. Missing categories are excluded and the remaining weights scale to 100%.
 
-### 🎓 Certificate System
+The dashboard shows topic coverage alongside the score. A learner who has attempted two of eight topics can see how limited the estimate is. The study plan prioritizes missed tasks and estimates the time needed at two tasks per day. The score measures practice performance and cannot predict a hiring decision.
 
-* Course completion detection
-* Download certificate option
+[Scoring logic](src/components/readiness.js) · [Revision rules](src/components/revision.js) · [Readiness tests](test/readiness.test.js)
 
-### 🤖 AI Chat Assistant
+## Architecture
 
-* Integrated with Groq API (LLM)
-* Helps users with coding & course queries
+This repository contains the React client, browser tests, Docker Compose configuration and local monitoring. The [Node.js API](https://github.com/anupkr11/EduTech_Backend) handles enrollment, assessment, rooms and learning events.
 
-### 🎯 Smart UX
+| Layer | Tools |
+| --- | --- |
+| Interface | React 19, Vite, Tailwind CSS, React Router |
+| Collaboration | WebRTC for media, Socket.IO for signaling and chat, Yjs for concurrent edits |
+| API and data | Express, MongoDB, Mongoose, JWT |
+| Integrations | Groq for tutoring and interviews, Stripe Checkout in test mode |
+| Local infrastructure | Docker, Apache Kafka, Redis, Prometheus |
+| Delivery | Playwright, GitHub Actions, Vercel and Render |
 
-* Conditional UI (Enroll / Continue Learning)
-* Loading states (Login, Payment)
-* Error handling & validations
+> [!NOTE]
+> The hosted demo runs on Vercel and Render. Full program execution needs the separate local Docker worker. The hosted app still supports graded expression challenges. Kafka, Redis and Prometheus are included in the local Compose setup.
 
----
+## Run locally
 
-## 🛠 Tech Stack
+Use Node.js 22.15 or later and Docker with Compose. Start from a new directory so the two checkouts sit side by side.
 
-### Frontend
-
-* React (Vite)
-* Tailwind CSS
-* ShadCN UI
-* React Router DOM
-* Axios
-
-### Backend
-
-* Node.js
-* Express.js
-* MongoDB (Mongoose)
-* JWT Authentication
-
-### APIs & Services
-
-* Stripe (Payment Gateway)
-* Groq API (AI Chatbot)
-
----
-
-## 🌐 Deployment Links
-
-* **Frontend (Vercel):** https://edu-tech-alpha-two.vercel.app/
-* **Backend (Render):** https://edutech-backend-qmxf.onrender.com
-
----
-
-## ⚙️ Setup Instructions
-
-### 1️⃣ Clone Repository
-
-```bash
-git clone https://github.com/your-username/edulearn.git
-cd edulearn
-```
-
----
-
-### 2️⃣ Backend Setup
-
-```bash
-cd backend
-npm install
-```
-
-Create `.env` file:
-
-```env
-PORT=5000
-MONGO_URI=your_mongodb_uri
-JWT_SECRET=your_secret_key
-STRIPE_SECRET_KEY=your_stripe_key
-GROQ_API_KEY=your_groq_key
-```
-
-Run backend:
-
-```bash
-npm start
-```
-
----
-
-### 3️⃣ Frontend Setup
-
-```bash
+```sh
+git clone https://github.com/anupkr11/EduTech.git frontend
+git clone https://github.com/anupkr11/EduTech_Backend.git backend
 cd frontend
-npm install
+node -e "require('node:fs').writeFileSync('../backend/.env', 'JWT_SECRET=' + require('node:crypto').randomBytes(32).toString('hex') + '\n', {flag:'wx'})"
+docker compose --env-file ../backend/.env up -d --build
+```
+
+The secret generator creates a new file and refuses to overwrite an existing one. If you already have a backend `.env`, keep it and ensure it contains `JWT_SECRET`.
+
+Open [the app](http://localhost:5173), [API health](http://localhost:5000/api/health) or [Prometheus targets](http://127.0.0.1:9090/targets).
+
+A fresh MongoDB volume starts empty. Follow the [sample course instructions](https://github.com/anupkr11/EduTech_Backend#add-a-local-course) to populate the catalog. Add optional keys for interviews and test checkout using the [backend configuration guide](https://github.com/anupkr11/EduTech_Backend#configuration).
+
+<details>
+<summary><strong>Use an existing MongoDB instance on Windows</strong></summary>
+
+From the frontend directory, use the host override instead of the bundled database.
+
+```sh
+docker compose --env-file ../backend/.env -p edulearn -f compose.yaml -f compose.host.yaml up -d --build
+```
+
+The API connects to the `edulearn` database at `host.docker.internal:27017`. Use the same flags with `down` to stop the stack.
+
+</details>
+
+<details>
+<summary><strong>Run only the frontend against a local API</strong></summary>
+
+Create `.env.local` in the frontend root with `VITE_API_BASE_URL=http://localhost:5000/api`. Without this override, the client uses the hosted API. Keep all provider credentials in the backend.
+
+```sh
+npm ci
 npm run dev
 ```
 
----
+</details>
 
-## 🔄 Project Workflow
+## Verify changes
 
-1. User visits homepage
-2. Signs up / logs in
-3. Browses courses
-4. Views course details
-5. Makes payment via Stripe
-6. Gets enrolled
-7. Watches lessons
-8. Progress is tracked
-9. Completes course
-10. Downloads certificate
-
----
-
-## 📂 Folder Structure
-
-```
-EduLearn/
-│
-├── backend/
-│   ├── controllers/
-│   ├── models/
-│   ├── routes/
-│   └── server.js
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── context/
-│   │   └── api/
+```sh
+npm ci
+node --test test/*.test.js
+npm run build
 ```
 
----
+For [browser tests](e2e), install Chromium with `npx playwright install chromium`. Set `E2E_URL`, `E2E_EMAIL` and `E2E_PASSWORD` for a dedicated test account enrolled in SQL and React. Then run `npx playwright test e2e --workers=1 --timeout=180000`. These tests update the account’s practice history. The complete suite needs the compiler worker and Groq.
 
-## 🧠 Key Learnings
-
-* Implemented full-stack authentication
-* Integrated third-party APIs (Stripe, Groq)
-* Managed protected routes & role-based access
-* Designed scalable UI with React
-* Handled async operations with loading states
+[Deployment checks](.github/workflows/check.yml) · [Monitoring guide](monitoring/README.md) · [Compiler setup](https://github.com/anupkr11/EduTech_Backend/tree/main/runner)
 
 ---
 
-## 📌 Future Improvements
-
-* Add Google OAuth login
-* Add course reviews & ratings
-* Improve AI chatbot memory
-* Add admin dashboard
-
----
-
-## 🙌 Author
-
-**Anup Kumar**
-
-* GitHub: https://github.com/anupkr11
-* LinkedIn: https://www.linkedin.com/in/anup-kumar-06186b20b/
-
----
-
-## ⭐ If you like this project
-
-Give it a ⭐ on GitHub!
-
----
-
-## React Skill Lab local demo
-
-Place the backend checkout in ../backend (or set BACKEND_DIR). Set JWT_SECRET to a local secret, optionally set GROQ_API_KEY for personalized follow-ups, and run docker compose up --build from this frontend folder. Open http://localhost:5173 and sign in with an enrolled account to access Practice Studio. Without Groq the instructor follow-up is used. Checkout is optional. Attempts persist in the Mongo volume.
-
-
-To use MongoDB already running on Windows with Docker Desktop, set JWT_SECRET and run this from the frontend directory:
-
-    docker compose --env-file ../backend/.env -p edulearn -f compose.yaml -f compose.host.yaml up -d --build
-
-This connects the API to the edulearn database at host.docker.internal:27017. The bundled MongoDB volume is separate. Use the same file flags with down to stop the app.
-Stripe demo checkout uses STRIPE_SECRET_KEY (test mode only) from the backend environment. For temporary previews set CHECKOUT_ORIGINS to the exact HTTPS origin before starting Compose. Separate multiple origins with commas.
+Built by **Anup Kumar** · [GitHub](https://github.com/anupkr11) · [LinkedIn](https://www.linkedin.com/in/anup-kumar-06186b20b/)
