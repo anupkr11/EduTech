@@ -1,8 +1,28 @@
 import { categories } from "../data/mockData";
-import * as Icons from "lucide-react";
+import {
+  Book,
+  Code,
+  ChartColumn as BarChart,
+  Smartphone,
+  Palette,
+  Cloud,
+  Shield,
+  Brain,
+  GitBranch,
+} from "lucide-react";
+const Icons = {
+  Book,
+  Code,
+  BarChart,
+  Smartphone,
+  Palette,
+  Cloud,
+  Shield,
+  Brain,
+  GitBranch,
+};
 
 export default function CategoriesSection({
-  setSelectedCategory,
   onCategoryClick,
   selectedCategory,
 }) {
@@ -31,15 +51,17 @@ export default function CategoriesSection({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
           {categories.map((category, index) => {
             const Icon = Icons[category.icon] || Icons.Book;
 
             return (
-              <div
+              <button
+                type="button"
+                aria-pressed={selectedCategory === category.name}
                 key={index}
-                onClick={() => onCategoryClick(category.name)} 
-                className={`p-6 rounded-2xl backdrop-blur-lg border transition-all duration-300 text-center cursor-pointer hover:-translate-y-2 hover:shadow-2xl ${
+                onClick={() => onCategoryClick(category.name)}
+                className={`min-w-0 break-words p-3 sm:p-6 rounded-2xl backdrop-blur-lg border transition-all duration-300 text-center cursor-pointer hover:-translate-y-2 hover:shadow-2xl ${
                   selectedCategory === category.name
                     ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white"
                     : "bg-white/70"
@@ -62,7 +84,9 @@ export default function CategoriesSection({
                   />
                 </div>
 
-                <h3 className="font-bold text-lg mb-2">{category.name}</h3>
+                <h3 className="font-bold text-sm sm:text-lg mb-2">
+                  {category.name}
+                </h3>
 
                 <p
                   className={`text-sm ${
@@ -73,7 +97,7 @@ export default function CategoriesSection({
                 >
                   {category.courses} Courses
                 </p>
-              </div>
+              </button>
             );
           })}
         </div>
