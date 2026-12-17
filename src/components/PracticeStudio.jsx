@@ -1,6 +1,6 @@
 import ProgramEditor from "./ProgramEditor";
 import { revision } from "./revision";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   Terminal,
@@ -22,7 +22,7 @@ const modes = [
 const primary =
   "inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:opacity-50";
 const print = JSON.stringify;
-export default function PracticeStudio({ courseId, checks }) {
+export default function PracticeStudio({ courseId, checks, target, onResult }) {
   const [items, setItems] = useState(null);
   const [selected, select] = useState(0);
   const [mode, setMode] = useState("code");
@@ -39,6 +39,39 @@ export default function PracticeStudio({ courseId, checks }) {
       });
     return () => controller.abort();
   }, [path, retry]);
+  const handled = useRef(null);
+  const exercise = useRef(null);
+  useEffect(() => {
+    if (
+      !items ||
+      !target ||
+      target === handled.current ||
+      target.mode === "check" ||
+      busy
+    )
+      return;
+    const index = items.findIndex((item) => item.id === target.id);
+    if (index < 0) return;
+    const frame = requestAnimationFrame(() => {
+      handled.current = target;
+      select(index);
+      setMode(target.mode);
+      setError("");
+      if (
+        target.mode === "interview" &&
+        items[index].score != null &&
+        !items[index].responses
+      ) {
+        setItems((old) =>
+          old.map((item, i) =>
+            i === index ? { ...item, responses: ["", ""], step: 0 } : item,
+          ),
+        );
+      }
+      exercise.current?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [target, items, busy]);
   if (!items)
     return (
       <p className="my-4" role="status">
@@ -122,6 +155,7 @@ export default function PracticeStudio({ courseId, checks }) {
         path + "/" + t.id + "/" + mode,
         mode === "code" ? { code } : { answers, probe: t.probe },
       );
+      onResult?.();
       update(
         mode === "code"
           ? data
@@ -141,7 +175,8 @@ export default function PracticeStudio({ courseId, checks }) {
   return (
     <section
       aria-label="Practice studio"
-      className="my-6 overflow-hidden rounded-3xl border border-indigo-100 bg-white shadow-sm"
+      ref={exercise}
+      className="scroll-mt-24 my-6 overflow-hidden rounded-3xl border border-indigo-100 bg-white shadow-sm"
     >
       <header className="bg-linear-to-br from-slate-950 via-indigo-950 to-indigo-800 p-5 text-white sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">

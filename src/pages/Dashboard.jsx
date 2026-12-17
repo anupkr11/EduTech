@@ -1,3 +1,4 @@
+import ReadinessPanel from "../components/ReadinessPanel";
 import {Rewards} from "../components/Rewards";
 import { lazy, Suspense } from "react";
 import ChatWidget from "../components/ChatWidget";
@@ -17,6 +18,8 @@ export default function Dashboard() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
 
+  const [target,setTarget]=useState(null);
+  const [revision,setRevision]=useState(0);
   const [selected, setSelected] = useState("");
   const [progressData, setProgressData] = useState([]);
 
@@ -141,9 +144,13 @@ export default function Dashboard() {
         </h1>
 
         <Rewards/>
+        {focus && <ReadinessPanel revision={revision} onStart={task=>{
+          setSelected(task.courseId);
+          setTarget({...task});
+        }}/>}
         <ChatWidget embedded courseId={focus?._id} title={focus?.title}/>
         {focus && <label className="block font-semibold">Practice course
-          <select className="mt-2 block w-full max-w-lg rounded-xl border border-slate-300 bg-white p-3" value={focus._id} onChange={e=>setSelected(e.target.value)}>
+          <select className="mt-2 block w-full max-w-lg rounded-xl border border-slate-300 bg-white p-3" value={focus._id} onChange={e=>{setTarget(null);setSelected(e.target.value)}}>
             {courses.map(course=><option key={course._id} value={course._id}>{course.title}</option>)}
           </select>
         </label>}
@@ -152,7 +159,7 @@ export default function Dashboard() {
           <button className="rounded-xl bg-teal-300 px-4 py-3 font-semibold text-slate-950 transition hover:bg-teal-200" onClick={()=>setRoomOpen(true)}>Open classroom</button>
           {roomOpen && <Suspense fallback={<p role="status">Loading classroom…</p>}><Classroom key={focus._id} course={focus} onClose={()=>setRoomOpen(false)} /></Suspense>}
         </div>}
-        {focus && <SkillLab studio key={focus._id} courseId={focus._id}/>}
+        {focus && <SkillLab studio target={target} onResult={()=>setRevision(n=>n+1)} key={focus._id} courseId={focus._id}/>}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
           {stats.map((stat, index) => {
             const Icon = stat.icon;

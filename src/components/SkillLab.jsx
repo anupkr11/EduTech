@@ -1,5 +1,5 @@
 import PracticeStudio from "./PracticeStudio";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import API from "../api/api";
 
 const button =
@@ -99,7 +99,7 @@ function Exercise({ concept, onDone }) {
   );
 }
 
-export default function SkillLab({ courseId, topic, studio }) {
+export default function SkillLab({ courseId, topic, studio, target, onResult }) {
   const [concepts, setConcepts] = useState([]);
   const [active, setActive] = useState(null);
   const [error, setError] = useState("");
@@ -121,10 +121,24 @@ export default function SkillLab({ courseId, topic, studio }) {
     setActive(concept);
     setRound((n) => n + 1);
   }
+  const handled=useRef(null);
+  const checkPanel=useRef(null);
+  useEffect(()=>{
+    if(target?.mode!=="check"||target===handled.current)return;
+    const concept=concepts.find(item=>item.id===target.id);
+    if(!concept)return;
+    const frame=requestAnimationFrame(()=>{
+      handled.current=target;
+      setActive(concept);
+      setRound(n=>n+1);
+      checkPanel.current?.scrollIntoView({block:"start"});
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[target,concepts]);
   const mistakes = concepts.filter((c) => c.last?.passed === false);
   return (
-    <>{studio && <PracticeStudio courseId={courseId} checks={concepts}/>}<section
-      id="skill-lab"
+    <>{studio && <PracticeStudio courseId={courseId} target={target} onResult={onResult} checks={concepts}/>}<section
+      ref={checkPanel} id="skill-lab"
       className="my-8 space-y-5 rounded-2xl border border-indigo-200 bg-white p-6 scroll-mt-24"
     >
       <h2 className="text-2xl font-bold">
@@ -161,7 +175,7 @@ export default function SkillLab({ courseId, topic, studio }) {
           </button>
         ))}
       </div>
-      {active && <Exercise key={round} concept={active} onDone={refresh} />}
+      {active && <Exercise key={round} concept={active} onDone={()=>{refresh();onResult?.()}} />}
       {mistakes.length > 0 && (
         <div>
           <h3 className="font-bold">Meri galtiyan</h3>
