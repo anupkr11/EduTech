@@ -46,7 +46,7 @@ export default function CoursesSection({ selectedCategory = "All" }) {
   // Filter logic
   const filteredCourses = (courses ?? []).filter((course) => {
     return (
-      course.title.toLowerCase().includes(search.toLowerCase()) &&
+      [course.title, course.instructor].some(value => value?.toLowerCase().includes(search.trim().toLowerCase())) &&
       (category === "All" || course.category === category) &&
       (selectedCategory === "All" || course.category === selectedCategory)
     );
@@ -133,7 +133,7 @@ export default function CoursesSection({ selectedCategory = "All" }) {
             currentCourses.map((course) => (
               <div
                 key={course._id}
-                className="group bg-white/80 backdrop-blur-lg rounded-2xl shadow-md hover:shadow-2xl transition-all duration-500 overflow-hidden border hover:-translate-y-2"
+                className="course-card group border-slate-200 bg-white/80 backdrop-blur-lg rounded-2xl shadow-md hover:shadow-2xl transition-all duration-500 overflow-hidden border hover:-translate-y-2"
               >
                 {/* Image */}
                 <div className="relative h-48">

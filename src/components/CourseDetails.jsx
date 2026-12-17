@@ -1,3 +1,4 @@
+import ChatWidget from "./ChatWidget";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { useEffect, useState } from "react";
@@ -21,6 +22,7 @@ export default function CourseDetails() {
         setCourse(courseRes.data);
 
         // Get user progress
+        if (!isAuthenticated) return;
         const progressRes = await API.get("/progress/my");
 
         const enrolled = progressRes.data.some((p) => p.courseId?._id === id);
@@ -32,7 +34,7 @@ export default function CourseDetails() {
     };
 
     fetchData();
-  }, [id]);
+  }, [id, isAuthenticated]);
 
   // LOADING STATE
   if (!course) {
@@ -46,6 +48,7 @@ export default function CourseDetails() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
+      <ChatWidget embedded courseId={id} title={course.title}/>
 
       <div className="pt-20 max-w-6xl mx-auto px-6 py-10">
         {/* COURSE BANNER */}
@@ -94,8 +97,8 @@ export default function CourseDetails() {
             Enroll Now
           </button>
         ) : (
-          <button className="bg-gray-400 text-white px-8 py-3 rounded-lg cursor-not-allowed">
-            Already Enrolled
+          <button onClick={() => navigate("/learn/"+id)} className="action">
+            Continue learning
           </button>
         )}
 

@@ -1,8 +1,106 @@
 @import "tailwindcss";
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
+}
+button:not(:disabled),
+summary {
+  cursor: pointer;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #0d9488;
+  outline-offset: 4px;
+}
+.action {
+  @apply inline-flex items-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 font-semibold text-white transition hover:bg-indigo-800 disabled:opacity-50;
+}
+.tutor-answer {
+  overflow-wrap: anywhere;
+  background: white;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+}
+.tutor-answer :is(p, ul, ol, pre, h2, h3) + * {
+  margin-top: 0.65rem;
+}
+.tutor-answer :is(h1, h2, h3, strong) {
+  font-weight: 700;
+  color: #27245f;
+}
+.tutor-answer ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.tutor-answer ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.tutor-answer code {
+  font-size: 0.85em;
+  background: #eef2ff;
+  padding: 0.15em 0.35em;
+  border-radius: 0.35em;
+}
+.tutor-answer pre {
+  overflow: auto;
+  padding: 0.85rem;
+  background: #151831;
+  color: #ccfbf1;
+  border-radius: 0.75rem;
+}
+.tutor-answer pre code {
+  background: none;
+  padding: 0;
+}
+.tutor-answer a {
+  color: #4338ca;
+  text-decoration: underline;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: translateY(-4px) rotate(7deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .enter-panel,
+  .tutor-answer,
+  .course-card {
+    animation: reveal 0.32s ease-out backwards;
+  }
+  .tutor-launch svg {
+    animation: breathe 3s ease-in-out infinite;
+  }
+  .course-card:nth-child(3n + 2) {
+    animation-delay: 70ms;
+  }
+  .course-card:nth-child(3n) {
+    animation-delay: 140ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

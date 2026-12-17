@@ -1,101 +1,101 @@
-import { Sparkles, ArrowRight, Play } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { ArrowRight, CirclePlay } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../context/authContext";
+
+const previews = [
+  {
+    title: "React",
+    clip: "react-intro",
+    question: "How do you reuse a product card?",
+  },
+  {
+    title: "Python",
+    clip: "python",
+    question: "Which items does a slice keep?",
+  },
+  {
+    title: "SQL",
+    clip: "joins",
+    question: "What happens to rows without a match?",
+  },
+];
 
 export default function Hero() {
-  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [demo, setDemo] = useState(previews[0]);
   return (
-    <section className="relative bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 text-white overflow-hidden">
-      {/* Animated Background */}
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-white rounded-full blur-3xl"></div>
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-blue-300 rounded-full blur-3xl"></div>
-      </div>
-
-      <div className="relative max-w-7xl mx-auto px-6 py-24 md:py-32">
-        <div className="text-center">
-          <div
-            className="inline-flex items-center gap-2 bg-opacity-20 backdrop-blur-lg px-4 py-2 rounded-full mb-6"
-            data-testid="hero-badge"
-          >
-            <Sparkles size={20} />
-            <span className="text-sm font-medium">
-              Join 50,000+ Happy Learners
-            </span>
-          </div>
-
-          <h1
-            className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight"
-            data-testid="hero-title"
-          >
-            Learn Without Limits,
-            <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-200 to-cyan-200">
-              Achieve Without Boundaries
-            </span>
-          </h1>
-
-          <p
-            className="text-xl md:text-2xl mb-8 text-blue-100 max-w-3xl mx-auto"
-            data-testid="hero-description"
-          >
-            Build in-demand skills with expert-led courses, hands-on projects,
-            and industry-recognized certifications. Your dream career starts
-            here.
+    <section className="relative isolate overflow-hidden bg-[#111838] text-white">
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_85%_20%,#4942a8,transparent_65%)]" />
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-12 md:py-20 lg:grid-cols-2">
+        <div className="enter-panel">
+          <p className="mb-5 flex items-center gap-2 font-semibold text-teal-200">
+            <CirclePlay size={19} />{" "}
+            {user ? "Welcome back, " + user.name : "Interactive lessons"}
           </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
-            <button
-              onClick={() => navigate(`/courses`)}
-              className="bg-white text-blue-600 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-gray-100 transition flex items-center gap-2 shadow-xl cursor-pointer"
+          <h1
+            data-testid="hero-title"
+            className="text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl"
+          >
+            Learn a concept.
+            <br />
+            <span className="text-teal-200">Try it yourself.</span>
+          </h1>
+          <p
+            data-testid="hero-description"
+            className="my-6 max-w-md text-lg leading-relaxed text-indigo-100"
+          >
+            Watch a short lesson, explain it to your tutor, then test your
+            understanding with a practical question.
+          </p>
+          <div className="flex flex-wrap items-center gap-6">
+            {user && (
+              <Link
+                to="/dashboard"
+                className="rounded-xl bg-teal-200 px-5 py-3 font-bold text-indigo-950 hover:bg-teal-100"
+              >
+                Continue learning
+              </Link>
+            )}
+            <Link
               data-testid="hero-cta-explore"
+              to="/courses"
+              className="group flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-indigo-950"
             >
-              Explore Courses <ArrowRight size={20} />
-            </button>
-
-            <button
-              className="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white hover:text-blue-600 transition flex items-center gap-2 cursor-pointer"
-              data-testid="hero-cta-watch"
-              onClick={() =>
-                window.open(
-                  "https://www.youtube.com/watch?v=0dL3CloGmok",
-                  "_blank",
-                )
-              }
-            >
-              <Play size={20} /> Watch Demo
-            </button>
-          </div>
-
-          {/* Trust Badges */}
-          <div className="flex flex-wrap justify-center items-center gap-8 text-blue-100">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-              <span>Live Classes</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
-              <span>Lifetime Access</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-pink-400 rounded-full animate-pulse"></div>
-              <span>Job Assistance</span>
-            </div>
+              Explore courses{" "}
+              <ArrowRight
+                className="transition group-hover:translate-x-1"
+                size={19}
+              />
+            </Link>
           </div>
         </div>
-      </div>
-
-      {/* Wave Divider */}
-      <div className="absolute bottom-0 w-full">
-        <svg
-          viewBox="0 0 1440 120"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M0 120L60 110C120 100 240 80 360 70C480 60 600 60 720 65C840 70 960 80 1080 80C1200 80 1320 70 1380 65L1440 60V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z"
-            fill="white"
+        <div className="min-w-0 rounded-3xl border border-white/20 bg-white/10 p-4 shadow-2xl sm:p-6">
+          <div className="mb-4 flex flex-wrap gap-2">
+            {previews.map((item) => (
+              <button
+                key={item.clip}
+                onClick={() => setDemo(item)}
+                aria-pressed={item === demo}
+                className="rounded-full px-4 py-2 text-sm font-semibold transition hover:bg-white/20 aria-pressed:bg-teal-200 aria-pressed:text-indigo-950"
+              >
+                {item.title}
+              </button>
+            ))}
+          </div>
+          <video
+            key={demo.clip}
+            controls
+            playsInline
+            preload="metadata"
+            aria-label={demo.title + " demo"}
+            className="enter-panel aspect-video w-full rounded-xl bg-indigo-950"
+            src={"/lessons/" + demo.clip + ".mp4"}
           />
-        </svg>
+          <p className="mt-4 font-medium" aria-live="polite">
+            {demo.question}
+          </p>
+        </div>
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import ChatWidget from "../components/ChatWidget";
 import { useAuth } from "../context/authContext";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -12,6 +13,7 @@ export default function Dashboard() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
 
+  const [selected, setSelected] = useState("");
   const [progressData, setProgressData] = useState([]);
 
   // 🔥 FETCH PROGRESS
@@ -44,6 +46,9 @@ export default function Dashboard() {
   }
 
   if (!user) return null;
+
+  const courses = progressData.map(p => p.courseId).filter(Boolean);
+  const focus = courses.find(c => c._id === selected) || courses[0];
 
   // 🔥 SPLIT DATA
   const completedCourses = progressData.filter(
@@ -82,8 +87,8 @@ export default function Dashboard() {
     },
     {
       icon: Award,
-      label: "Courses",
-      value: progressData.length,
+      label: "In progress",
+      value: inProgressCourses.length,
     },
   ];
 
@@ -123,7 +128,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
 
-      <div className="max-w-7xl mx-auto px-6 py-10">
+      <div className="max-w-7xl mx-auto px-5 pt-28 pb-16">
 
         {/* 🔥 WELCOME */}
         <h1 className="text-3xl font-bold mb-8">
@@ -131,7 +136,13 @@ export default function Dashboard() {
           <span className="text-blue-600">{user.name}</span> 👋
         </h1>
 
-        <SkillLab />
+        <ChatWidget embedded courseId={focus?._id} title={focus?.title}/>
+        {focus && <label className="block font-semibold">Practice course
+          <select className="mt-2 block w-full max-w-lg rounded-xl border border-slate-300 bg-white p-3" value={focus._id} onChange={e=>setSelected(e.target.value)}>
+            {courses.map(course=><option key={course._id} value={course._id}>{course.title}</option>)}
+          </select>
+        </label>}
+        {focus && <SkillLab key={focus._id} courseId={focus._id}/>}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
@@ -189,11 +200,7 @@ export default function Dashboard() {
                     key={course._id}
                     className="bg-white rounded-2xl shadow hover:shadow-xl transition overflow-hidden"
                   >
-                    <iframe
-                      src={course.lessons[0]?.video}
-                      className="w-full h-48"
-                      title={course.title}
-                    />
+                    <img src={course.thumbnail} alt="" className="h-44 w-full object-cover"/>
 
                     <div className="p-5">
                       <h3 className="font-semibold text-lg mb-2">

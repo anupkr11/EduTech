@@ -8,7 +8,6 @@ export default function Navbar() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
-  const [isSignupOpen, setIsSignupOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -70,7 +69,10 @@ export default function Navbar() {
               <div className="flex items-center gap-3">
                 {/* Login Button */}
                 <button
-                  onClick={() => setIsLoginOpen(true)}
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    setIsLoginOpen(true);
+                  }}
                   className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-5 py-2 rounded-lg shadow-md hover:scale-105 transition cursor-pointer"
                 >
                   Login
@@ -81,6 +83,8 @@ export default function Navbar() {
 
           {/* Mobile Button */}
           <button
+            aria-label="Toggle navigation"
+            aria-expanded={isMenuOpen}
             className="md:hidden"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
@@ -112,7 +116,10 @@ export default function Navbar() {
               </>
             ) : (
               <button
-                onClick={() => setIsLoginOpen(true)}
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  setIsLoginOpen(true);
+                }}
                 className="w-full bg-blue-600 text-white py-2 rounded-lg cursor-pointer"
               >
                 Login
@@ -122,14 +129,7 @@ export default function Navbar() {
         )}
       </nav>
 
-      <LoginModal
-        isOpen={isLoginOpen}
-        onClose={() => setIsLoginOpen(false)}
-        openSignup={() => {
-          setIsLoginOpen(false);
-          setIsSignupOpen(true);
-        }}
-      />
+      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
     </>
   );
 }
