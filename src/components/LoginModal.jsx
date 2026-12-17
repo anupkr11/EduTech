@@ -20,7 +20,7 @@ export default function LoginModal({ isOpen, onClose }) {
   };
 
   const validatePassword = (password) => {
-    return password.length >= 6;
+    return !isSignup || (password.length >= 8 && new TextEncoder().encode(password).length <= 72);
   };
 
   if (!isOpen) return null;
@@ -44,7 +44,7 @@ export default function LoginModal({ isOpen, onClose }) {
 
       if (!password || !validatePassword(password)) {
         setLoading(false);
-        return setError("Password must be at least 6 characters");
+        return setError(isSignup ? "Use at least 8 characters and up to 72 bytes." : "Enter your password.");
       }
 
       // SIGNUP
@@ -123,7 +123,7 @@ export default function LoginModal({ isOpen, onClose }) {
               <User className="text-gray-400 mr-2" size={18} />
               <input
                 type="text"
-                placeholder="Name"
+                placeholder="Name" maxLength={80}
                 className="w-full outline-none cursor-pointer"
                 onChange={(e) => setName(e.target.value)}
                 disabled={loading}

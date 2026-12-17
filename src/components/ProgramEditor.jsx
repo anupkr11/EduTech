@@ -1,3 +1,4 @@
+import {usePlayground} from "../api/usePlayground";
 import { useState } from "react";
 import API from "../api/api";
 const templates = {
@@ -16,6 +17,7 @@ const templates = {
   ],
 };
 export default function ProgramEditor({ courseId }) {
+  const enabled = usePlayground();
   const [language, choose] = useState("python");
   const [drafts, setDrafts] = useState({});
   const [busy, setBusy] = useState(false);
@@ -108,12 +110,13 @@ export default function ProgramEditor({ courseId }) {
         />
       </label>
       <button
-        disabled={busy || !source.trim()}
+        disabled={!enabled || busy || !source.trim()}
         className="rounded-xl bg-indigo-700 px-5 py-3 font-semibold text-white disabled:opacity-60"
         onClick={run}
       >
         {busy ? "Running program…" : "Run program"}
       </button>
+      {enabled === false && <p role="status">Running full programs requires a connected compiler. Lesson challenges are still available under Code.</p>}
       {result && !busy && (
         <div
           role="status"

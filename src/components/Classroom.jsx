@@ -1,3 +1,4 @@
+import {usePlayground} from "../api/usePlayground";
 import { useState, useRef, useEffect } from "react";
 import { io } from "socket.io-client";
 import * as Y from "yjs";
@@ -145,6 +146,7 @@ function edit(text, value) {
   });
 }
 export default function Classroom({ course, onClose }) {
+  const enabled = usePlayground();
   const dialog = useRef(null),
     session = useRef(null),
     chat = useRef(null);
@@ -516,13 +518,13 @@ export default function Classroom({ course, onClose }) {
                 </label>
                 <button
                   className={btn}
-                  disabled={running || !source.trim()}
+                  disabled={!enabled || running || !source.trim()}
                   onClick={run}
                 >
                   {running ? "Running…" : "Run code"}
                 </button>
                 <span className="ml-2 text-xs text-slate-300">
-                  Only you see output
+                  {enabled === false ? "Running code is unavailable on this server." : "Only you see output"}
                 </span>
                 {output?.source === source && (
                   <pre className="mt-3 max-h-36 overflow-auto rounded-xl bg-slate-950 p-3 text-sm">
