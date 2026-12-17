@@ -1,3 +1,4 @@
+import PracticeStudio from "./PracticeStudio";
 import { useCallback, useEffect, useState } from "react";
 import API from "../api/api";
 
@@ -98,7 +99,7 @@ function Exercise({ concept, onDone }) {
   );
 }
 
-export default function SkillLab({ courseId, topic }) {
+export default function SkillLab({ courseId, topic, studio }) {
   const [concepts, setConcepts] = useState([]);
   const [active, setActive] = useState(null);
   const [error, setError] = useState("");
@@ -122,7 +123,7 @@ export default function SkillLab({ courseId, topic }) {
   }
   const mistakes = concepts.filter((c) => c.last?.passed === false);
   return (
-    <section
+    <>{studio && <PracticeStudio courseId={courseId} checks={concepts}/>}<section
       id="skill-lab"
       className="my-8 space-y-5 rounded-2xl border border-indigo-200 bg-white p-6 scroll-mt-24"
     >
@@ -180,6 +181,6 @@ export default function SkillLab({ courseId, topic }) {
           ))}
         </div>
       )}
-    </section>
+    </section></>
   );
 }

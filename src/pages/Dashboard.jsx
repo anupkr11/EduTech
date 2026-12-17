@@ -142,7 +142,7 @@ export default function Dashboard() {
             {courses.map(course=><option key={course._id} value={course._id}>{course.title}</option>)}
           </select>
         </label>}
-        {focus && <SkillLab key={focus._id} courseId={focus._id}/>}
+        {focus && <SkillLab studio key={focus._id} courseId={focus._id}/>}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
