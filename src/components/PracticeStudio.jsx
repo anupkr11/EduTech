@@ -1,7 +1,9 @@
+import ProgramEditor from "./ProgramEditor";
 import { revision } from "./revision";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  Terminal,
   CodeXml,
   MessagesSquare,
   Route,
@@ -13,6 +15,7 @@ import API from "../api/api";
 
 const modes = [
   ["code", "Code", <CodeXml size={17} />],
+  ["play", "Playground", <Terminal size={17} />],
   ["interview", "Interview", <MessagesSquare size={17} />],
   ["plan", "Revision", <Route size={17} />],
 ];
@@ -54,6 +57,32 @@ export default function PracticeStudio({ courseId, checks }) {
       </p>
     );
   if (!items.length) return null;
+  const scores = items.filter((x) => Number.isInteger(x.score));
+  const metrics = [
+    [
+      "Coding",
+      items.filter((x) => x.tests?.length && x.tests.every((r) => r.passed))
+        .length,
+      items.length,
+      "bg-teal-500",
+    ],
+    [
+      "Quick checks",
+      checks.filter((c) => c.last?.passed).length,
+      items.length,
+      "bg-indigo-500",
+    ],
+    [
+      "Interview average",
+      scores.length
+        ? Math.round(
+            (scores.reduce((n, x) => n + x.score, 0) / scores.length) * 10,
+          ) / 10
+        : null,
+      10,
+      "bg-violet-500",
+    ],
+  ];
   const t = items[selected];
   const plan = revision(items, checks);
   const code = t.draft ?? t.code ?? t.starter;
@@ -71,15 +100,38 @@ export default function PracticeStudio({ courseId, checks }) {
     select(index);
     setMode(next);
   }
+  async function follow() {
+    setBusy(true);
+    setError("");
+    try {
+      const { data } = await API.post(path + "/" + t.id + "/followup", {
+        first: answers[0],
+      });
+      update({ probe: data.probe, step: 1, responses: [answers[0], ""] });
+    } catch {
+      setError("Could not get your next question. Please retry.");
+    } finally {
+      setBusy(false);
+    }
+  }
   async function submit() {
     setBusy(true);
     setError("");
     try {
       const { data } = await API.post(
         path + "/" + t.id + "/" + mode,
-        mode === "code" ? { code } : { answers },
+        mode === "code" ? { code } : { answers, probe: t.probe },
       );
-      update(mode === "code" ? data : { ...data, responses: null, step: 0 });
+      update(
+        mode === "code"
+          ? data
+          : {
+              ...data,
+              questions: [t.questions[0], data.followup],
+              responses: null,
+              step: 0,
+            },
+      );
     } catch (e) {
       setError(e.response?.data?.msg || "Could not save this attempt. Retry.");
     } finally {
@@ -103,7 +155,7 @@ export default function PracticeStudio({ courseId, checks }) {
             / {items.length} challenges passed
           </span>
         </div>
-        <div className="mt-5 flex gap-1 rounded-2xl bg-white/10 p-1">
+        <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-2xl bg-white/10 p-1">
           {modes.map(([key, label, icon]) => (
             <button
               key={key}
@@ -122,7 +174,36 @@ export default function PracticeStudio({ courseId, checks }) {
         </div>
       </header>
       <div className="space-y-5 p-5 sm:p-7">
-        {mode !== "plan" && (
+        <details open className="rounded-2xl bg-slate-50 p-4">
+          <summary className="cursor-pointer font-semibold">
+            Course progress
+          </summary>
+          <div className="mt-3 grid gap-4 sm:grid-cols-3">
+            {metrics.map(([label, value, max, color]) => (
+              <div key={label}>
+                <div className="flex justify-between gap-1 text-sm">
+                  <span>{label}</span>
+                  <strong>
+                    {value == null ? "Not started" : value + " / " + max}
+                  </strong>
+                </div>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200">
+                  <div
+                    className={
+                      "h-full rounded-full motion-safe:transition-all " + color
+                    }
+                    style={{ width: ((value || 0) * 100) / max + "%" }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-slate-600">
+            Latest results per lesson · {scores.length} of {items.length}{" "}
+            interviews completed
+          </p>
+        </details>
+        {mode !== "play" && mode !== "plan" && (
           <div className="flex flex-wrap gap-2">
             {items.map((x, i) => (
               <button
@@ -137,7 +218,14 @@ export default function PracticeStudio({ courseId, checks }) {
             ))}
           </div>
         )}
-        <div key={mode + t.id} className="enter-panel space-y-4">
+        <div hidden={mode !== "play"}>
+          <ProgramEditor courseId={courseId} />
+        </div>
+        <div
+          hidden={mode === "play"}
+          key={mode + t.id}
+          className="enter-panel space-y-4"
+        >
           {mode === "code" ? (
             <>
               <h3 className="text-lg font-semibold">{t.task}</h3>
@@ -267,8 +355,12 @@ export default function PracticeStudio({ courseId, checks }) {
                   <p className="text-sm font-semibold text-indigo-700">
                     Mock interview · Question {step + 1} of 2
                   </p>
-                  <p className="rounded-xl bg-slate-50 p-4 text-slate-700"><strong>Scenario · </strong>{t.example}</p><label className="block text-lg font-semibold">
-                    {t.questions[step]}
+                  <p className="rounded-xl bg-slate-50 p-4 text-slate-700">
+                    <strong>Scenario · </strong>
+                    {t.example}
+                  </p>
+                  <label className="block text-lg font-semibold">
+                    {step ? t.probe : t.questions[0]}
                     <textarea
                       className="mt-3 w-full rounded-xl border border-slate-300 p-3 text-base font-normal"
                       rows={4}
@@ -301,12 +393,12 @@ export default function PracticeStudio({ courseId, checks }) {
                   <button
                     disabled={busy || answers[step].trim().length < 3}
                     className={primary}
-                    onClick={() =>
-                      step === 0 ? update({ step: 1 }) : submit()
-                    }
+                    onClick={() => (step === 0 ? follow() : submit())}
                   >
                     {busy
-                      ? "Reviewing…"
+                      ? step
+                        ? "Reviewing…"
+                        : "Preparing follow-up…"
                       : step
                         ? "Get feedback"
                         : "Next question"}

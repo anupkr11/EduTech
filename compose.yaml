@@ -17,6 +17,7 @@ services:
       PORT: 5000
       MONGO_URI: mongodb://mongo:27017/edulearn
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET for your local demo}
+      RUNNER_TOKEN: ${RUNNER_TOKEN:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       CHECKOUT_ORIGINS: ${CHECKOUT_ORIGINS:-}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
