@@ -1,3 +1,4 @@
+import Activity from "./Activity";
 import { createContext, useContext, useState, useEffect } from "react";
 import API from "../api/api";
 
@@ -73,7 +74,7 @@ export const AuthProvider = ({ children }) => {
         isLoading,
       }}
     >
-      {children}
+      <Activity userId={user?._id}>{children}</Activity>
     </AuthContext.Provider>
   );
 };

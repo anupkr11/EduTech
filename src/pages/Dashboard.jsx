@@ -1,3 +1,4 @@
+import {Rewards} from "../components/Rewards";
 import { lazy, Suspense } from "react";
 import ChatWidget from "../components/ChatWidget";
 import { useAuth } from "../context/authContext";
@@ -139,6 +140,7 @@ export default function Dashboard() {
           <span className="text-blue-600">{user.name}</span> 👋
         </h1>
 
+        <Rewards/>
         <ChatWidget embedded courseId={focus?._id} title={focus?.title}/>
         {focus && <label className="block font-semibold">Practice course
           <select className="mt-2 block w-full max-w-lg rounded-xl border border-slate-300 bg-white p-3" value={focus._id} onChange={e=>setSelected(e.target.value)}>

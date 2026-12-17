@@ -1,3 +1,4 @@
+import {Notifications} from "./Rewards";
 import { useState } from "react";
 import { Menu, X, LogOut } from "lucide-react";
 import { useAuth } from "../context/authContext";
@@ -81,6 +82,7 @@ export default function Navbar() {
             )}
           </div>
 
+          {user && <Notifications/>}
           {/* Mobile Button */}
           <button
             aria-label="Toggle navigation"
